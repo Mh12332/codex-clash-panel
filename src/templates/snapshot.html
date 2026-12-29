@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" id="clash-local-snapshot-v1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>本机分流快照 · Clash Verge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#152f3e;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}main{width:min(1140px,94%);margin:28px auto 46px}header{background:#122f40;color:#fff;border-radius:18px;padding:26px 30px 24px}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:1px}h2{font-size:19px;margin:0 0 5px}.head,.line,nav,.bar,.key{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.head,.line{justify-content:space-between}.time{font:14px/1.6 Consolas,monospace;color:#c5e8ec}.panel{display:grid;grid-template-columns:1fr 1.35fr 1.35fr 1.1fr;gap:14px;margin-top:19px}.panel div{border-top:1px solid #3d5866;padding-top:10px}.panel small{color:#a5c9d1;display:block;font-size:13px}.panel b{font-size:17px;overflow-wrap:anywhere}nav{gap:22px;padding:9px 4px 0;border-bottom:1px solid #d1dde1;margin-bottom:18px}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:transparent;font-weight:600}nav button{padding:10px 3px 11px;border-bottom:3px solid transparent}nav button.on{color:#006b65;border-color:#00776e}section{background:#fff;border:1px solid #dbe3e7;border-radius:14px;padding:22px 24px;margin-top:14px}p,.faint,footer{color:#506874}.bar{margin:15px 0 12px}.bar input,select,.clear{padding:8px 12px;border-radius:8px;background:white;border:1px solid #cbd8dc}.bar input{flex:1;min-width:170px}.clear{font-size:14px;font-weight:500}.bar>*:focus-visible,button:focus-visible{outline:3px solid #61c3bd}.pill{display:inline-block;background:#edf1f5;color:#405b70;font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px;white-space:nowrap}.proxy{background:#e7f0ff;color:#144eab}.direct{background:#e1f5ee;color:#00624c}.outside{background:#fff1da;color:#8b4d06}.reject{background:#fee9ec;color:#982e3a}.campus{background:#eeebff;color:#5845a5}.key{gap:8px;font-size:13px;margin:12px 0}.key button{padding:5px 9px}.scroll{overflow:auto;max-height:61vh;border:1px solid #dfe7eb;border-radius:9px}table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;min-width:730px;font-size:14px}th,td{padding:10px 12px;vertical-align:middle;border-bottom:1px solid #e5ecee}td{overflow-wrap:anywhere}th{background:#eef4f6;position:sticky;top:0;font-size:13px;white-space:nowrap;z-index:1}tr:last-child td{border:0}tbody tr:hover{background:#f5fafb}tr.dim{opacity:.54}.name{font-weight:600}.mono,code{font-family:Consolas,'Microsoft YaHei',monospace}.note{font-size:14px;line-height:1.75;margin-top:14px;padding:12px 15px;background:#f0f7f6;color:#285c5b;border-radius:8px}.faint,footer{font-size:13px}.n{font-variant-numeric:tabular-nums;text-align:right}.empty{text-align:center;color:#647983;padding:26px}.how{display:grid;gap:16px}.how div{border-top:1px solid #dfe7eb;padding:14px 0 0}.how div:first-child{border:0;padding:0}.how strong{color:#153443}footer{margin:14px 4px 0}b{font-weight:600}#rulelist td:nth-child(3){max-width:395px}#rulelist td:first-child{color:#526d79}#appList td:nth-child(4){max-width:310px}#appList td:first-child{max-width:185px}a{color:#126d78}summary{cursor:pointer}code{color:#264c60;background:#eff3f6;padding:1px 4px;border-radius:4px}
+@media(max-width:740px){main{margin-top:12px}section,header{padding:17px}.panel{grid-template-columns:1fr 1fr}.panel b{font-size:15px}h1{font-size:23px}nav{gap:15px}nav button{font-size:14px}body{font-size:14px}.bar input{min-width:100%}.head{gap:4px}th,td{padding:9px}.scroll{max-height:none}}
+</style>
+<main>
+<header><div class="head"><h1>本机分流快照</h1><div class="time" id="stamp"></div></div><div id="panel" class="panel"></div></header>
+<nav id="nav"><button class="on" data-page="apps">软件连接</button><button data-page="rules">查分流规则</button><button data-page="guide">自己怎么看</button></nav>
+<section id="apps">
+<div class="line"><h2>采集时有哪些连接</h2><span id="appCount" class="faint"></span></div>
+<p>同一软件可能有多条线路。先看目标，再看实际出口。表中数字是连接数，不代表流量大小。</p>
+<div class="bar"><input id="aq" placeholder="输入软件、目标或节点，例如 GitHub" aria-label="搜索软件"><select id="at" aria-label="筛选出口"><option value="">全部出口</option><option value="proxy">代理节点</option><option value="direct">Clash 直连</option><option value="outside">未见经过 Clash</option><option value="reject">拦截</option></select><button class="clear" id="ac">重置</button></div>
+<div class="scroll"><table id="appList"><thead><tr><th>软件 / 进程</th><th>目标分类</th><th>出口</th><th>实际线路</th><th>依据</th><th class="n">连接数</th></tr></thead><tbody id="appRows"></tbody></table></div>
+<div id="sky" class="note"></div>
+<p class="faint" style="margin-top:12px">“未见经过 Clash”表示 Windows 显示该进程直接连到公网地址，无法据此排除其他代理。这里只补充已建立的公网 TCP 连接，过滤本地回环、局域网和 Clash 内核自身的连接。采样时未活动的软件不会出现。</p>
+</section>
+<section id="rules" hidden>
+<div class="line"><h2>按优先顺序查规则</h2><span class="faint" id="rcount"></span></div>
+<p>先按软件名或域名查。序号越小越先判断。关键词搜索只筛选规则文字，无法判断实时 IP 归属。命中次数由当前内核统计，重载后可能重置。</p>
+<div class="key" id="groups"></div>
+<div class="bar"><input id="rq" placeholder="例如 自定义直连、OpenAI、Codex、GitHub、Skydive" aria-label="搜索规则"><select id="rt" aria-label="选择策略"><option value="">所有策略</option></select><select id="rh" aria-label="选择命中状态"><option value="">全部规则</option><option value="1">已有命中</option></select><button class="clear" id="rc">重置</button></div>
+<div class="scroll"><table id="rulelist"><thead><tr><th>序号</th><th>匹配方式</th><th>匹配内容</th><th>策略</th><th class="n">命中次数</th><th>最近命中</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+<div class="note">例如 GitHub 访问 github.com 和打开出版社网页是不同的连接。如果查不到软件名，改查对应域名。没有专门的域名规则时，还要看后面的 IP、地理位置和最终规则。</div>
+</section>
+<section id="guide" hidden><div class="how">
+<div><h2>查一条真实连接</h2><p>打开 Clash Verge 的 <strong>连接</strong> 页面，再回到目标软件做一次联网操作。搜索进程名或域名，点开新连接查看命中的规则和代理链。进程名为空时，改搜域名。只在这里看到的连接才确定进入了 Clash。</p></div>
+<div><h2>读懂代理链</h2><p><strong>DIRECT</strong> 表示 Clash 直接访问目标。<strong>代理组 → 节点名</strong> 表示通过该节点访问。<strong>REJECT</strong> 表示拦截。<strong>MATCH</strong> 是最后一条兜底规则，实际出口取决于它关联的策略。切换节点或规则后，已建立的连接可能保留旧线路，应查看新请求。</p></div>
+<div><h2>查看自定义直连</h2><p id="school"></p></div>
+<div><h2>查不到软件时</h2><p>有的软件只短暂连接，有的会忽略系统代理。比如浏览器访问两个网站可能使用两条线路。TUN 是用于接管网络流量的虚拟网卡，关闭时仅打开系统代理无法覆盖全部程序和 UDP 通信。</p></div>
+<div><h2>更新这张表</h2><p>保持 Clash Verge 运行，让要检查的软件产生连接。回到分流控制台，点击 <strong>连接明细</strong> 重新采集。只刷新这个网页不会更新数据。</p></div>
+</div></section>
+<footer>本地只读查询 · 不修改 Clash 配置，不上传数据。快照仅保留规则、策略标签、软件名和汇总分类。目标只显示常见服务，其他域名归为“其他目标”。</footer>
+</main>
+<script id="data" type="application/json">@@SNAPSHOT@@</script>
+<script>
+const el=id=>document.getElementById(id),d=JSON.parse(el('data').textContent);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pill=(s,c)=>'<span class="pill '+c+'">'+esc(s)+'</span>';
+const labels={proxy:'代理节点',direct:'Clash 直连',outside:'未见经 Clash',reject:'拦截',unknown:'待核对'};
+const types={ProcessName:'进程名',AND:'组合条件',DomainSuffix:'域名及子域',Domain:'完整域名',DomainKeyword:'域名关键词',GeoIP:'IP 归属',IPCIDR:'IP 网段',IPCIDR6:'IPv6 网段',Match:'兜底规则'};
+const icon=x=>x==='DIRECT'?'direct':x==='REJECT'?'reject':x==='自定义直连'?'campus':'proxy';
+const show=x=>x==='DIRECT'?'直连':x==='REJECT'?'拦截':x;
+const mode={rule:'规则模式',global:'全局模式',direct:'直连模式'};
+const school=d.policy['自定义直连']||[],sch=school.at(-1);
+const main=d.mode==='global'?'GLOBAL':d.mode==='direct'?'DIRECT':d.final;
+const exit=(d.policy[main]||[main]).at(-1);
+el('stamp').textContent='采集于 '+d.at;
+el('panel').innerHTML=[['Clash Verge',mode[d.mode]||d.mode],['系统代理 · TUN '+(d.tun?'开':'关'),d.sys],[d.mode==='rule'?'兜底策略 · '+main:'当前策略',show(exit)||'未识别'],['自定义直连',d.mode!=='rule'?'非规则模式':sch==='DIRECT'?'名单内网站直连':sch==='PASS'?'跟随后续规则':sch||'未配置']].map(([l,x])=>'<div><small>'+esc(l)+'</small><b>'+esc(x)+'</b></div>').join('');
+el('school').textContent=(school.length?'当前线路为 '+school.join(' → ')+'。':'当前未发现自定义直连规则。')+'在分流控制台查看名单。关闭自定义直连会保留名单，网站继续按订阅规则分流。';
+function setpage(id){for(const b of el('nav').children){const yes=b.dataset.page===id;b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes));el(b.dataset.page).hidden=!yes}}
+for(const b of el('nav').children)b.onclick=()=>setpage(b.dataset.page);
+const sk=d.rules.find(r=>r[1]==='ProcessName'&&r[2].toLowerCase()==='skydive.exe');
+el('sky').textContent=sk?'Skydive.exe 的进程规则已命中 '+sk[4]+' 次'+(sk[5]?'，最近一次在 '+sk[5]:'')+'。'+(sk[6]?'此条已停用。':'')+'命中记录和当前连接是两回事，短连接结束后不会继续显示在上表。':'此快照未发现 Skydive.exe 的单独进程规则。';
+const terms={'谷歌':'google','微软':'microsoft','直连':'direct 直连','拦截':'reject','代理':'代理 proxy','gpt':'chatgpt openai codex skydive'};
+function matches(list,q){q=q.trim().toLowerCase();let t=list.join(' ').toLowerCase();return t.includes(q)||(terms[q]||'').split(' ').some(x=>x&&t.includes(x))}
+const empty='<tr><td colspan="6" class="empty">没有匹配项。请换一个关键词，或重置筛选条件。</td></tr>';
+function apps(){
+const a=d.apps.filter(r=>(!el('at').value||r[1]===el('at').value)&&matches([...r,labels[r[1]]],el('aq').value));
+el('appCount').textContent='当前筛选共 '+a.reduce((s,r)=>s+r[5],0)+' 条连接';
+el('appRows').innerHTML=a.map(([p,t,c,h,m,n])=>'<tr><td class="name">'+esc(p)+'</td><td>'+esc(h)+'</td><td>'+pill(labels[t],t)+'</td><td>'+esc(c)+'</td><td class="faint">'+esc(types[m]||m)+'</td><td class="n">'+n+'</td></tr>').join('')||empty
+}
+const names=[...new Set(d.rules.map(r=>r[3]))];
+for(const n of names){el('rt').add(new Option(show(n),n));let b=document.createElement('button');b.className='pill '+icon(n);b.textContent=show(n)+' · '+d.rules.filter(r=>r[3]===n).length+' 条';b.onclick=()=>{el('rt').value=n;el('rq').value='';el('rh').value='';rules()};el('groups').appendChild(b)}
+function rules(){
+let q=el('rq').value;
+let a=d.rules.filter(r=>(!el('rt').value||r[3]===el('rt').value)&&(!el('rh').value||r[4]>0)&&matches([r[1],r[2],r[3],types[r[1]]],q));
+el('rcount').textContent=a.length+' / '+d.rules.length+' 条';
+el('ruleRows').innerHTML=a.map(([i,t,v,g,n,h,x])=>{
+const brief=t==='AND'&&v.includes('ChatGPT.exe')&&v.includes('codex.exe')?'ChatGPT.exe 或 codex.exe 访问 '+v.split(',')[1].split(')')[0]+' 及子域':v||'其他未匹配的连接';
+return '<tr class="'+(x?'dim':'')+'"><td>'+i+'</td><td>'+esc(types[t]||t)+'</td><td class="mono" title="'+esc(v)+'">'+esc(brief)+'</td><td>'+pill(show(g),icon(g))+(x?' 已停用':'')+'</td><td class="n">'+n+'</td><td class="faint">'+esc(h||'—')+'</td></tr>'}).join('')||empty
+}
+el('aq').oninput=el('at').onchange=apps;el('rq').oninput=el('rt').onchange=el('rh').onchange=rules;
+el('ac').onclick=()=>{el('aq').value=el('at').value='';apps()};el('rc').onclick=()=>{el('rq').value=el('rt').value=el('rh').value='';rules()};
+setpage('apps');apps();rules();
+</script></html>
